@@ -12,8 +12,29 @@ namespace CardanoPress\Dependencies\ThemePlate\Core;
 use CardanoPress\Dependencies\ThemePlate\Core\Helper\AssetsHelper;
 use CardanoPress\Dependencies\ThemePlate\Core\Helper\MainHelper;
 use CardanoPress\Dependencies\ThemePlate\Core\Helper\MetaHelper;
+use CardanoPress\Dependencies\ThemePlate\Core\Interfaces\FieldsInterface;
+use CardanoPress\Dependencies\ThemePlate\Core\Traits\HasFields;
 
-abstract class Form {
+/**
+ * @phpstan-type FConfig array{
+ *     description: string,
+ *     data_prefix: string,
+ *     style: string,
+ *     show_on?: array<string, string>|callable,
+ *     hide_on?: array<string, string>|callable,
+ *     show_on_cb?: callable,
+ *     hide_on_cb?: callable,
+ *     show_on_id?: int[]|string[],
+ *     hide_on_id?: int[]|string[],
+ *     context: string,
+ *     priority: string,
+ *     form_id: string,
+ * }
+ */
+abstract class Form implements FieldsInterface {
+
+	use HasFields;
+
 
 	public const DEFAULTS = array(
 		'description' => '',
@@ -26,12 +47,17 @@ abstract class Form {
 	);
 
 
-	protected ?Fields $fields = null;
 	protected Handler $handler;
+	/**
+	 * @var FConfig
+	 */
 	protected array $config;
 	protected string $title;
 
 
+	/**
+	 * @param array<string, mixed> $config
+	 */
 	public function __construct( string $title, array $config = array() ) {
 
 		$this->title  = $title;
@@ -45,6 +71,9 @@ abstract class Form {
 	abstract protected function get_handler(): Handler;
 
 
+	/**
+	 * @param FConfig $config
+	 */
 	abstract protected function initialize( array &$config ): void;
 
 
@@ -57,6 +86,10 @@ abstract class Form {
 	abstract public function get_config(): Config;
 
 
+	/**
+	 * @param array<string, mixed> $config
+	 * @return FConfig
+	 */
 	protected function check( array $config ): array {
 
 		$config = MainHelper::fool_proof( self::DEFAULTS, $config );
@@ -68,15 +101,6 @@ abstract class Form {
 		AssetsHelper::setup_loader();
 
 		return $config;
-
-	}
-
-
-	public function fields( array $collection ): self {
-
-		$this->fields = new Fields( $collection );
-
-		return $this;
 
 	}
 
@@ -131,7 +155,7 @@ abstract class Form {
 
 		echo '<div class="fields-container ' . esc_attr( $this->config['style'] ) . '">';
 
-		if ( null !== $this->fields ) {
+		if ( $this->fields instanceof Fields ) {
 			foreach ( $this->fields->get_collection() as $field ) {
 				if ( ! MetaHelper::should_display( $field->get_config(), $current_id ) ) {
 					continue;

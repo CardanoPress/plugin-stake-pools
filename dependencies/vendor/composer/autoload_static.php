@@ -12,40 +12,40 @@ class ComposerStaticInit8273f98cc1ff89e7e1d85953765fdf2a
     );
 
     public static $prefixLengthsPsr4 = array (
-        'P' => 
+        'P' =>
         array (
             'PBWebDev\\CardanoPress\\StakePools\\' => 33,
         ),
-        'C' => 
+        'C' =>
         array (
             'CardanoPress\\StakePools\\Dependencies\\' => 37,
             'CardanoPress\\Dependencies\\' => 26,
             'CardanoPress\\' => 13,
         ),
-        'A' => 
+        'A' =>
         array (
             'Automattic\\Jetpack\\Autoloader\\' => 30,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'PBWebDev\\CardanoPress\\StakePools\\' => 
+        'PBWebDev\\CardanoPress\\StakePools\\' =>
         array (
             0 => __DIR__ . '/../..' . '/../src',
         ),
-        'CardanoPress\\StakePools\\Dependencies\\' => 
+        'CardanoPress\\StakePools\\Dependencies\\' =>
         array (
             0 => __DIR__ . '/../..' . '/',
         ),
-        'CardanoPress\\Dependencies\\' => 
+        'CardanoPress\\Dependencies\\' =>
         array (
             0 => __DIR__ . '/..' . '/cardanopress/framework/dependencies',
         ),
-        'CardanoPress\\' => 
+        'CardanoPress\\' =>
         array (
             0 => __DIR__ . '/..' . '/cardanopress/framework/src',
         ),
-        'Automattic\\Jetpack\\Autoloader\\' => 
+        'Automattic\\Jetpack\\Autoloader\\' =>
         array (
             0 => __DIR__ . '/..' . '/automattic/jetpack-autoloader/src',
         ),

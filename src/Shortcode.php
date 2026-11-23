@@ -61,7 +61,28 @@ class Shortcode extends AbstractShortcode
             return $html;
         }
 
-        return '<template x-if="' . $args['if'] . '">' . $html . '</template>';
+        if (! $this->isAllowedCondition($args['if'])) {
+            return '';
+        }
+
+        return '<template x-if="' . esc_attr($args['if']) . '">' . $html . '</template>';
+    }
+
+    /**
+     * Alpine evaluates x-if, so only simple identifiers are accepted, unless
+     * the author of the current post is allowed to post unfiltered HTML.
+     */
+    protected function isAllowedCondition(string $condition): bool
+    {
+        $id = '!?\s*[a-zA-Z_]\w*';
+
+        if (1 === preg_match('/^\s*' . $id . '(?:\s*(?:&&|\|\|)\s*' . $id . ')*\s*$/', $condition)) {
+            return true;
+        }
+
+        $post = get_post();
+
+        return $post && user_can((int) $post->post_author, 'unfiltered_html');
     }
 
     public function doData(array $attributes): string

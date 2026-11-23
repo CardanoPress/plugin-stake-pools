@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "47b2b23f2da29b8af5b397bbae6d1249",
+    "content-hash": "f8ca6d48e6cdb60d335449f2ed8a261a",
     "packages": [
         {
             "name": "automattic/jetpack-autoloader",
@@ -70,16 +70,16 @@
         },
         {
             "name": "cardanopress/framework",
-            "version": "v2.11.0",
+            "version": "v2.18.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/CardanoPress/framework.git",
-                "reference": "21c190cf93dfd28242090978f1ddf2af34dbad09"
+                "reference": "eb6161fa335de4ac60af0b43b57fdd018b6b765d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/CardanoPress/framework/zipball/21c190cf93dfd28242090978f1ddf2af34dbad09",
-                "reference": "21c190cf93dfd28242090978f1ddf2af34dbad09",
+                "url": "https://api.github.com/repos/CardanoPress/framework/zipball/eb6161fa335de4ac60af0b43b57fdd018b6b765d",
+                "reference": "eb6161fa335de4ac60af0b43b57fdd018b6b765d",
                 "shasum": ""
             },
             "require": {
@@ -87,7 +87,8 @@
                 "php": "^7.4|^8.2"
             },
             "require-dev": {
-                "automattic/jetpack-autoloader": "^2.12",
+                "automattic/jetpack-autoloader": "^5.0",
+                "coenjacobs/mozart": "^0.7.1",
                 "themeplate/tester": "^2.1"
             },
             "type": "library",
@@ -96,8 +97,8 @@
                     "dependencies/compatibility.php"
                 ],
                 "psr-4": {
-                    "CardanoPress\\": "src/",
-                    "CardanoPress\\Dependencies\\": "dependencies/"
+                    "CardanoPress\\": "src",
+                    "CardanoPress\\Dependencies\\": "dependencies"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -121,9 +122,9 @@
             ],
             "support": {
                 "issues": "https://github.com/CardanoPress/framework/issues",
-                "source": "https://github.com/CardanoPress/framework/tree/v2.11.0"
+                "source": "https://github.com/CardanoPress/framework/tree/v2.18.2"
             },
-            "time": "2025-03-24T07:31:48+00:00"
+            "time": "2026-11-23T03:39:42+00:00"
         },
         {
             "name": "kermage/external-update-manager",
@@ -185,5 +186,5 @@
         "ext-json": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.9.0"
 }
