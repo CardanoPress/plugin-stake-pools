@@ -23,9 +23,11 @@ class Admin extends AbstractAdmin
     public function setupHooks(): void
     {
         $this->registerPostType();
-        $this->registerTaxonomy();
-        $this->poolSettingsMetaBox();
 
+        add_action('init', function () {
+            $this->registerTaxonomy();
+            $this->poolSettingsMetaBox();
+        }, 9);
         add_action(Installer::DATA_PREFIX . 'activating', [$this, 'pluginActivating']);
         add_action('admin_print_footer_scripts-post.php', [$this, 'poolResetScript']);
     }
@@ -33,6 +35,7 @@ class Admin extends AbstractAdmin
     public function pluginActivating(): void
     {
         $this->registerPostType();
+        $this->registerTaxonomy();
         flush_rewrite_rules();
     }
 
