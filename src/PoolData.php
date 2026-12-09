@@ -77,8 +77,12 @@ class PoolData
 
     public function getInfo(): array
     {
-        if (! Application::getInstance()->isReady() || ! Blockfrost::isReady($this->network)) {
+        if (! Application::getInstance()->isReady()) {
             return self::INFO_STRUCTURE;
+        }
+
+        if (! Blockfrost::isReady($this->network)) {
+            return [];
         }
 
         return (new Blockfrost($this->network))->getPoolInfo($this->poolId);
@@ -86,8 +90,12 @@ class PoolData
 
     public function getDetails(): array
     {
-        if (! Application::getInstance()->isReady() || ! Blockfrost::isReady($this->network)) {
+        if (! Application::getInstance()->isReady()) {
             return self::DETAILS_STRUCTURE;
+        }
+
+        if (! Blockfrost::isReady($this->network)) {
+            return [];
         }
 
         return (new Blockfrost($this->network))->getPoolDetails($this->poolId);

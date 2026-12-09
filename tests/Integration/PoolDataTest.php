@@ -13,6 +13,7 @@ use CardanoPress\Dependencies\GuzzleHttp\Psr7\Response;
 use CardanoPress\Dependencies\Psr\Http\Message\RequestInterface;
 use CardanoPress\Dependencies\Psr\Log\NullLogger;
 use PBWebDev\CardanoPress\Blockfrost;
+use PBWebDev\CardanoPress\StakePools\Application;
 use WP_UnitTestCase;
 
 class PoolDataTest extends WP_UnitTestCase
@@ -116,6 +117,49 @@ class PoolDataTest extends WP_UnitTestCase
 
         cpStakePools()->getPoolData($postId)->toArray();
 
+        $this->assertSame([], $this->requested);
+    }
+
+    /**
+     * @dataProvider for_pool_without_an_api_key
+     */
+    public function test_pool_without_an_api_key_reports_blockfrost_not_ready(array $keys, array $meta): void
+    {
+        Blockfrost::useProjectIds(...$keys);
+
+        $postId = self::factory()->post->create(['post_type' => 'stake-pool', 'meta_input' => $meta]);
+        $error = cpStakePools()->getPoolData($postId)->getAll();
+
+        $this->assertWPError($error);
+        $this->assertSame('Blockfrost not ready', $error->get_error_message());
+    }
+
+    /**
+     * CardanoPress cannot be unloaded once loaded, so a stand-in application reports it missing.
+     */
+    public function test_pool_without_cardanopress_reports_application_not_ready(): void
+    {
+        $application = Application::getInstance();
+        $postId = self::factory()->post->create([
+            'post_type' => 'stake-pool',
+            'meta_input' => ['pool_id' => 'pool1abc', 'pool_network' => 'mainnet'],
+        ]);
+
+        new class (CP_STAKE_POOLS_FILE) extends Application {
+            public function isReady(): bool
+            {
+                return false;
+            }
+        };
+
+        try {
+            $error = cpStakePools()->getPoolData($postId)->getAll();
+        } finally {
+            (fn() => $this->setInstance($this))->call($application);
+        }
+
+        $this->assertWPError($error);
+        $this->assertSame('Application not ready', $error->get_error_message());
         $this->assertSame([], $this->requested);
     }
 
