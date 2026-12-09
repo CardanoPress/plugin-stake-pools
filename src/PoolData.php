@@ -58,6 +58,10 @@ class PoolData
 
     public function toArray()
     {
+        if ('' === $this->poolId) {
+            return array_merge(self::INFO_STRUCTURE, self::DETAILS_STRUCTURE);
+        }
+
         $poolData = Application::getInstance()->cacheManager()->assign('post_' . $this->postId)->remember(
             'cp_stake_pool',
             [$this, 'getAll'],
@@ -73,7 +77,7 @@ class PoolData
 
     public function getInfo(): array
     {
-        if (! Application::getInstance()->isReady()) {
+        if (! Application::getInstance()->isReady() || ! Blockfrost::isReady($this->network)) {
             return self::INFO_STRUCTURE;
         }
 
@@ -82,7 +86,7 @@ class PoolData
 
     public function getDetails(): array
     {
-        if (! Application::getInstance()->isReady()) {
+        if (! Application::getInstance()->isReady() || ! Blockfrost::isReady($this->network)) {
             return self::DETAILS_STRUCTURE;
         }
 
