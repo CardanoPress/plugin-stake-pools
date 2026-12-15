@@ -17,7 +17,7 @@ There are many sites that have multiple stake pools listed on a site and allowin
 
 Install & activate the plugin as you would any other WordPress plugin.
 
-This plugin requires the parent plugin, [CardanoPress](https://github.com/CardanoPress/cardanopress/) and a Blockfrost API account to communicate to the Cardano blockchain.
+This plugin requires the parent plugin, [CardanoPress](https://github.com/CardanoPress/cardanopress/), which reads the Cardano blockchain through a Chain Provider, Demeter or Blockfrost, set up in its settings.
 
 ## Feature Requests
 

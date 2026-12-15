@@ -12,14 +12,21 @@ use CardanoPress\Dependencies\GuzzleHttp\Promise\Create;
 use CardanoPress\Dependencies\GuzzleHttp\Psr7\Response;
 use CardanoPress\Dependencies\Psr\Http\Message\RequestInterface;
 use CardanoPress\Dependencies\Psr\Log\NullLogger;
+use CardanoPress\Foundation\AbstractAdmin;
+use PBWebDev\CardanoPress\Admin;
 use PBWebDev\CardanoPress\Blockfrost;
 use PBWebDev\CardanoPress\StakePools\Application;
+use ReflectionProperty;
+use Tests\ReportsCoreVersion;
 use WP_UnitTestCase;
 
 class PoolDataTest extends WP_UnitTestCase
 {
+    use ReportsCoreVersion;
+
     /** @var string[] */
     private array $requested = [];
+    private ?AbstractAdmin $coreAdmin = null;
 
     public static function set_up_before_class(): void
     {
@@ -51,6 +58,11 @@ class PoolDataTest extends WP_UnitTestCase
 
     public function tear_down(): void
     {
+        if (null !== $this->coreAdmin) {
+            (new ReflectionProperty(cardanoPress(), 'admin'))->setValue(cardanoPress(), $this->coreAdmin);
+        }
+
+        $this->restoreCoreVersion();
         Blockfrost::useProjectIds('', '');
 
         parent::tear_down();
@@ -187,5 +199,50 @@ class PoolDataTest extends WP_UnitTestCase
 
         $this->assertSame('pool1abc', cpStakePools()->getPoolData($postId)->toArray()['pool_id']);
         $this->assertCount(2, $this->requested);
+    }
+
+    /**
+     * A queued refresh can run on init before CardanoPress 1.x sets its API Keys there.
+     */
+    public function test_refresh_beside_core_older_than_2_0_reads_the_api_keys_from_its_settings(): void
+    {
+        $this->assertTrue(version_compare(cardanoPress()->getData('Version'), '2.0.0', '<'));
+
+        $postId = $this->poolWithApiKeysOnlyInCoreSettings();
+        $poolData = cpStakePools()->getPoolData($postId)->getAll();
+
+        $this->assertSame('settingsKey', Blockfrost::getProjectId('mainnet'));
+        $this->assertSame(['/api/v0/pools/pool1abc', '/api/v0/pools/pool1abc/metadata'], $this->requested);
+        $this->assertSame('pool1abc', $poolData['pool_id']);
+    }
+
+    public function test_refresh_beside_core_2_0_leaves_the_api_keys_to_core(): void
+    {
+        $this->useCoreVersion('2.0.0');
+
+        $postId = $this->poolWithApiKeysOnlyInCoreSettings();
+        $error = cpStakePools()->getPoolData($postId)->getAll();
+
+        $this->assertSame('', Blockfrost::getProjectId('mainnet'));
+        $this->assertSame([], $this->requested);
+        $this->assertWPError($error);
+    }
+
+    /**
+     * CardanoPress reads its settings once per load, so a fresh core Admin stands in to read the ones saved here.
+     */
+    private function poolWithApiKeysOnlyInCoreSettings(): int
+    {
+        Blockfrost::useProjectIds('', '');
+        update_option('cardanopress', ['blockfrost_project_id' => ['mainnet' => 'settingsKey', 'testnet' => '']]);
+
+        $admin = new ReflectionProperty(cardanoPress(), 'admin');
+        $this->coreAdmin = $admin->getValue(cardanoPress());
+        $admin->setValue(cardanoPress(), new Admin(cardanoPress()->logger('admin')));
+
+        return self::factory()->post->create([
+            'post_type' => 'stake-pool',
+            'meta_input' => ['pool_id' => 'pool1abc', 'pool_network' => 'mainnet'],
+        ]);
     }
 }
