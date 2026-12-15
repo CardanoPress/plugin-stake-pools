@@ -103,6 +103,8 @@ class PoolData
 
     public function getAll()
     {
+        $this->useOlderCoreApiKeys();
+
         $poolData = array_merge($this->getInfo(), $this->getDetails());
 
         if ($poolData === array_merge(self::INFO_STRUCTURE, self::DETAILS_STRUCTURE)) {
@@ -114,5 +116,23 @@ class PoolData
         }
 
         return $poolData;
+    }
+
+    /**
+     * Core 2.0 reads its API Keys itself; an older core sets them on init, which a queued refresh can run before.
+     */
+    private function useOlderCoreApiKeys(): void
+    {
+        if (
+            ! Application::getInstance()->isReady() ||
+            version_compare(cardanoPress()->getData('Version'), '2.0.0', '>=') ||
+            Blockfrost::isReady($this->network)
+        ) {
+            return;
+        }
+
+        $keys = cardanoPress()->option('blockfrost_project_id');
+
+        Blockfrost::useProjectIds($keys['mainnet'] ?? '', $keys['testnet'] ?? '');
     }
 }
