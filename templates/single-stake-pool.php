@@ -33,7 +33,7 @@ cardanoPress()->compatibleHeader();
                 </h2>
 
                 <?php the_content(); ?>
-                <pre><?php print_r($fullData); ?></pre>
+                <pre><?php echo $poolData::asHtml($fullData); ?></pre>
             <?php endwhile; ?>
         </div>
     </div>
