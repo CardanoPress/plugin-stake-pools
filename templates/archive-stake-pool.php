@@ -30,7 +30,7 @@ cardanoPress()->compatibleHeader();
                     <?php cpStakePools()->template('delegation', compact('poolHex')); ?>
                 </h2>
 
-                <pre><?php print_r($fullData); ?></pre>
+                <pre><?php echo $poolData::asHtml($fullData); ?></pre>
             </li>
         <?php endwhile; ?>
     </ul>

@@ -99,6 +99,6 @@ class Shortcode extends AbstractShortcode
         $pool = $this->application->getPoolData($args['id']);
         $value = $pool->toArray();
 
-        return $this->printOutput($value, $args['key']);
+        return PoolData::asHtml($this->printOutput($value, $args['key']));
     }
 }

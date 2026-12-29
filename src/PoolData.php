@@ -49,6 +49,10 @@ class PoolData
         'homepage' => '',
     ];
 
+    /** The hexadecimal form, as WordPress writes a decimal one in more than one way. */
+    private const BRACKETS = ['[' => '&#x5B;', ']' => '&#x5D;'];
+    private const PLAIN_TEXT = ['<' => '&lt;', '>' => '&gt;'] + self::BRACKETS;
+
     public function __construct(int $postId)
     {
         $this->postId = $postId;
@@ -68,11 +72,70 @@ class PoolData
             self::EXPIRATION * MINUTE_IN_SECONDS
         );
 
-        if (empty($poolData) || is_wp_error($poolData)) {
+        if (empty($poolData) || ! is_array($poolData)) {
             return array_merge(self::INFO_STRUCTURE, self::DETAILS_STRUCTURE);
         }
 
+        return $this->asPlainText($poolData);
+    }
+
+    /**
+     * Shows any value as text, in one form for every bracket: those of the text, of print_r() and of JSON.
+     *
+     * @param mixed $value
+     */
+    public static function asHtml($value): string
+    {
+        return strtr(
+            esc_html(print_r($value, true)),
+            self::BRACKETS + ['&#091;' => self::BRACKETS['['], '&#093;' => self::BRACKETS[']']]
+        );
+    }
+
+    /**
+     * Themes print these values in their own copies of the templates, so a pool's texts read as written there too.
+     *
+     * Quotes are left alone: as entities they would end a string in a theme that prints the values as JSON.
+     *
+     * @param array<string, mixed> $poolData
+     * @return array<string, mixed>
+     */
+    private function asPlainText(array $poolData): array
+    {
+        foreach (['url', 'homepage'] as $key) {
+            if (is_string($poolData[$key] ?? null)) {
+                $poolData[$key] = esc_url_raw($poolData[$key]);
+            }
+        }
+
+        array_walk_recursive($poolData, static function (&$value): void {
+            if (is_string($value)) {
+                $value = strtr(self::spellOutEntities($value), self::PLAIN_TEXT);
+            }
+        });
+
         return $poolData;
+    }
+
+    /**
+     * A page would show the character of an entity that a pool wrote in its text, not the entity itself.
+     * WordPress adds the semicolon that a bracket's number lacks, so that form counts as an entity too.
+     */
+    private static function spellOutEntities(string $text): string
+    {
+        return (string) preg_replace_callback(
+            '/&(#\d++;|#x[\da-f]++;|[a-z][a-z\d]*+;|#0*+9[13](?!\d))/i',
+            static function (array $match): string {
+                [$written, $name] = $match;
+
+                if ('#' !== $name[0] && html_entity_decode($written, ENT_QUOTES | ENT_HTML5, 'UTF-8') === $written) {
+                    return $written;
+                }
+
+                return '&amp;' . $name;
+            },
+            $text
+        );
     }
 
     public function getInfo(): array
