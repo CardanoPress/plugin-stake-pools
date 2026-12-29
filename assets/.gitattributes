@@ -1,0 +1,8 @@
+/src export-ignore
+.browserslistrc export-ignore
+babel.config.js export-ignore
+package.json export-ignore
+pnpm-lock.yaml export-ignore
+postcss.config.js export-ignore
+tailwind.config.js export-ignore
+webpack.config.js export-ignore
