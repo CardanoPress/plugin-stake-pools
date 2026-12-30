@@ -116,14 +116,83 @@ class PoolTextTest extends WP_UnitTestCase
      */
     public function test_delegate_button_passes_a_pool_id_with_quotes_as_one_text(): void
     {
-        $this->go_to(get_permalink($this->poolWith([
-            'hex' => 'a\'b"c&#39;d&#039;e&#x27;f&apos;g&quot;h&amp;apos;i\\',
-        ])));
+        $id = $this->poolWith(['hex' => 'a\'b"c&#39;d&#039;e&#x27;f&apos;g&quot;h&amp;apos;i\\']);
 
-        $this->assertSame(1, preg_match('/x-on:click="([^"]*)"/', $this->render('single-stake-pool'), $matches));
-        $this->assertMatchesRegularExpression(
-            "/^handleDelegation\\('a(?:[^'\\\\]|\\\\.)*'\\)$/",
-            $this->read($matches[1])
+        $this->go_to(get_permalink($id));
+        $this->assertSame(
+            cpStakePools()->getPoolData($id)->toArray()['hex'],
+            $this->delegatedPool($this->render('single-stake-pool'))
+        );
+    }
+
+    /** @return array<string, array{string}> */
+    public function for_pool_id_as_text(): array
+    {
+        return [
+            'hexadecimal' => [str_repeat('0a', 28)],
+            'number' => ['7'],
+            'every ASCII character' => [implode('', range(' ', '~'))],
+            'other languages' => ["caf\u{e9} \u{1f680}\n\u{2028}"],
+        ] + $this->for_spelled_out_entity();
+    }
+
+    /**
+     * @dataProvider for_pool_id_as_text
+     */
+    public function test_delegate_button_passes_the_pool_id_it_was_given(string $poolHex): void
+    {
+        $this->assertSame($poolHex, $this->delegatedPool($this->render('delegation', compact('poolHex'))));
+    }
+
+    /** @return array<string, array{string, string}> */
+    public function for_hexadecimal_pool_id(): array
+    {
+        $id = str_repeat('0a', 28);
+
+        return [
+            'small letters' => [$id, $id],
+            'capital letters' => [strtoupper($id), strtoupper($id)],
+            'space after it' => [$id . '%20', $id . ' '],
+        ];
+    }
+
+    /**
+     * @dataProvider for_hexadecimal_pool_id
+     */
+    public function test_template_shortcode_shows_the_button_for_a_hexadecimal_pool_id(
+        string $variable,
+        string $expected
+    ): void {
+        $html = do_shortcode(
+            '[cp-stake-pools_template name=delegation variables="poolHex=' . $variable . '&amp;text=Join us"]'
+        );
+
+        $this->assertSame($expected, $this->delegatedPool($html));
+        $this->assertStringContainsString('Join us', $html);
+    }
+
+    /** @return array<string, array{string}> */
+    public function for_other_pool_id(): array
+    {
+        return [
+            'none' => ['text=Delegate'],
+            'empty' => ['poolHex='],
+            'blank' => ['poolHex=%20'],
+            'pool ID in its other form' => ['poolHex=pool1abc'],
+            'hexadecimal, then more text' => ['poolHex=0a0a pool'],
+            'two lines' => ['poolHex=0a0a%0Apool'],
+            'list' => ['poolHex%5B%5D=0a0a'],
+        ];
+    }
+
+    /**
+     * @dataProvider for_other_pool_id
+     */
+    public function test_template_shortcode_shows_no_button_for_another_pool_id(string $variables): void
+    {
+        $this->assertSame(
+            '',
+            do_shortcode('[cp-stake-pools_template name=delegation variables="' . $variables . '"]')
         );
     }
 
@@ -470,12 +539,25 @@ class PoolTextTest extends WP_UnitTestCase
         });
     }
 
-    private function render(string $template): string
+    /** @param array<string, string> $variables */
+    private function render(string $template, array $variables = []): string
     {
         ob_start();
-        cpStakePools()->template($template);
+        cpStakePools()->template($template, $variables);
 
         return (string) ob_get_clean();
+    }
+
+    /**
+     * What the Delegate button hands to the wallet.
+     *
+     * @return mixed
+     */
+    private function delegatedPool(string $html)
+    {
+        $this->assertSame(1, preg_match('/x-on:click="handleDelegation\(([^"]*)\)"/', $html, $matches));
+
+        return json_decode($this->read($matches[1]));
     }
 
     /**
