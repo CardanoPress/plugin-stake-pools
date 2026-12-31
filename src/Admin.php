@@ -103,7 +103,7 @@ class Admin extends AbstractAdmin
                 <tr>
                     <th><?php echo esc_html($key); ?></th>
                     <td>
-                        <pre><?php print_r($value); ?></pre>
+                        <pre><?php echo PoolData::asHtml($value); ?></pre>
                     </td>
                 </tr>
             <?php endforeach; ?>

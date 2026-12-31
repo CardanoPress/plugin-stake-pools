@@ -17,11 +17,13 @@ if (empty($text)) {
     $text = 'Delegate';
 }
 
+$poolHexJson = wp_json_encode((string) $poolHex, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+
 ?>
 
 <button
     class="btn btn-primary"
-    x-on:click="handleDelegation('<?php echo esc_js($poolHex); ?>')"
+    x-on:click="<?php echo esc_attr('handleDelegation(' . $poolHexJson . ')'); ?>"
     x-bind:disabled="isProcessing"
 >
     <?php echo esc_html($text); ?>

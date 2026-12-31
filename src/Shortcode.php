@@ -52,6 +52,11 @@ class Shortcode extends AbstractShortcode
             parse_str(str_replace('&amp;', '&', $args['variables']), $args['variables']);
         }
 
+        // Wallets read this ID as hexadecimal text, so there is nothing to delegate to with any other text.
+        if (! $this->isHexadecimal($args['variables']['poolHex'] ?? '')) {
+            unset($args['variables']['poolHex']);
+        }
+
         ob_start();
         $this->application->template($args['name'], $args['variables']);
 
@@ -66,6 +71,12 @@ class Shortcode extends AbstractShortcode
         }
 
         return '<template x-if="' . esc_attr($args['if']) . '">' . $html . '</template>';
+    }
+
+    /** @param mixed $value */
+    private function isHexadecimal($value): bool
+    {
+        return is_string($value) && 1 === preg_match('/^\s*[\da-f]+\s*$/i', $value);
     }
 
     /**
@@ -99,6 +110,6 @@ class Shortcode extends AbstractShortcode
         $pool = $this->application->getPoolData($args['id']);
         $value = $pool->toArray();
 
-        return $this->printOutput($value, $args['key']);
+        return PoolData::asHtml($this->printOutput($value, $args['key']));
     }
 }
