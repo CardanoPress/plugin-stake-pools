@@ -130,7 +130,7 @@ if (version_compare(PHP_VERSION, '8.2', '>=')) {
         cpStakePoolsRequiresPhp();
         $notice = (string) ob_get_clean();
 
-        foreach (['needs PHP 8.2 or higher', 'runs PHP ' . PHP_VERSION, 'Stake Pools 0.8.7'] as $expected) {
+        foreach (['needs PHP 8.2 or higher', 'runs PHP ' . PHP_VERSION, 'Stake Pools 0.8.8'] as $expected) {
             if (false === strpos($notice, $expected)) {
                 throw new RuntimeException('the notice does not say "' . $expected . '": ' . $notice);
             }

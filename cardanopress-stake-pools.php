@@ -6,7 +6,7 @@
  * Author:      CardanoPress
  * Author URI:  https://cardanopress.io
  * Description: A CardanoPress extension for stake pools
- * Version:     1.0.0
+ * Version:     1.0.1
  * License:     GPL-2.0-only
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  *
@@ -54,7 +54,7 @@ if (version_compare(PHP_VERSION, '8.2', '<')) {
                     __('CardanoPress - Stake Pools 1.0 needs PHP %1$s or higher, and this site runs PHP %2$s. Stake Pools stays inactive until PHP is updated, or reinstall Stake Pools %3$s.', 'cardanopress-stake-pools'), // phpcs:ignore Generic.Files.LineLength.TooLong
                     '8.2',
                     PHP_VERSION,
-                    '0.8.7'
+                    '0.8.8'
                 )
             )
         );
